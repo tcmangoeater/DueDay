@@ -6,6 +6,10 @@
 2. In a second terminal, run `.\\node_modules\\.bin\\expo.cmd start --lan` (this computer does not expose `npx`; the local Expo CLI is the SDK-matched equivalent).
 3. Scan the Expo Go QR code while the phone and computer use the same Wi-Fi.
 
+If Expo Go shows `HTTP response error 500` or `UnexpectedServerError`, run
+`.\\node_modules\\.bin\\expo.cmd logout`, then `.\\node_modules\\.bin\\expo.cmd login`, and start Expo with
+`.\\node_modules\\.bin\\expo.cmd start --offline --go`. Do not combine `--offline` with `--lan`; scan the new QR code from that terminal.
+
 The helper listens on port 3001. The AI key comes from getKey() in helper/keygen.js; the app never receives the key or the MindDo token. Put the MindDo settings in `.env`. Expo LAN mode is required so the phone can reach the computer helper. If Expo is running through a tunnel, use LAN mode instead.
 
 ## Web / Vercel
