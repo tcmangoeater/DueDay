@@ -14,9 +14,14 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
+import { AndroidImportance, IosAuthorizationStatus } from 'expo-notifications';
 import { StatusBar } from 'expo-status-bar';
 
 const STORAGE_KEY = '@dueday/assignments-v2';
+// Android notification channels keep their importance after they are created.
+// Keep the version suffix so users who already created the old MIN channel get
+// a new, visible reminder channel after updating the app.
+const REMINDER_CHANNEL_ID = 'dueday-reminders-v2';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -78,6 +83,13 @@ function getReminderTime(dueDate) {
 
   // If the day-before time already passed, use a short demo reminder that is still before the due date.
   return reminder > now ? { date: reminder, isDemo: false } : { date: new Date(Date.now() + 60 * 1000), isDemo: true };
+}
+
+function hasNotificationPermission(permission) {
+  return permission.granted || (
+    Platform.OS === 'ios' &&
+    permission.ios?.status === IosAuthorizationStatus.PROVISIONAL
+  );
 }
 
 async function callHelper(path, payload) {
@@ -171,18 +183,18 @@ export default function App() {
 
     try {
       if (Platform.OS === 'android') {
-        await Notifications.setNotificationChannelAsync('dueday-reminders', {
+        await Notifications.setNotificationChannelAsync(REMINDER_CHANNEL_ID, {
           name: 'DueDay reminders',
-          importance: 3,
+          importance: AndroidImportance.HIGH,
           vibrationPattern: [0, 250],
         });
       }
 
       const permission = await Notifications.getPermissionsAsync();
-      const finalPermission = permission.status === 'granted'
-        ? permission.status
-        : (await Notifications.requestPermissionsAsync()).status;
-      if (finalPermission !== 'granted') {
+      const finalPermission = hasNotificationPermission(permission)
+        ? permission
+        : await Notifications.requestPermissionsAsync();
+      if (!hasNotificationPermission(finalPermission)) {
         return { id: null, isDemo: reminderTime.isDemo, unavailable: true };
       }
 
@@ -195,7 +207,7 @@ export default function App() {
         trigger: {
           type: Notifications.SchedulableTriggerInputTypes.DATE,
           date: reminderTime.date,
-          channelId: 'dueday-reminders',
+          channelId: REMINDER_CHANNEL_ID,
         },
       });
       return { id, isDemo: reminderTime.isDemo, unavailable: false };
