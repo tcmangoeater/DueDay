@@ -161,7 +161,6 @@ export default function App() {
   const [answer, setAnswer] = useState('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
-  const [reportedId, setReportedId] = useState('');
   const [editingId, setEditingId] = useState('');
   const [editingDueDate, setEditingDueDate] = useState('');
   const [deleteId, setDeleteId] = useState('');
@@ -293,6 +292,7 @@ export default function App() {
       title,
       dueDate,
       source: getDraftSource(dueDate, extractedDueDate),
+      dateReported: false,
       notificationId: reminder.id,
     };
     setAssignments((current) => sortAssignments([...current, nextAssignment]));
@@ -385,7 +385,13 @@ export default function App() {
 
     setAssignments((current) => sortAssignments(current.map((assignment) => (
       assignment.id === item.id
-        ? { ...assignment, dueDate, source: SOURCE_ENTERED_BY_USER, notificationId: reminder.id }
+        ? {
+            ...assignment,
+            dueDate,
+            source: SOURCE_ENTERED_BY_USER,
+            dateReported: false,
+            notificationId: reminder.id,
+          }
         : assignment
     ))));
     cancelEditingDueDate();
@@ -397,6 +403,17 @@ export default function App() {
           : `Due date changed. A reminder is planned for the day before ${formatDate(dueDate)}.`,
     );
     setThinking('');
+  }
+
+  function handleReportDate(item) {
+    if (item.dateReported) return;
+
+    setAssignments((current) => current.map((assignment) => (
+      assignment.id === item.id
+        ? { ...assignment, dateReported: true }
+        : assignment
+    )));
+    setNotice('Date flagged on this phone. Please double-check it with your teacher or the official school website.');
   }
 
   function requestDeleteAssignment(item) {
@@ -413,7 +430,6 @@ export default function App() {
     const reminderCancelled = await cancelReminder(item.notificationId);
     setAssignments((current) => current.filter((assignment) => assignment.id !== item.id));
     setDeleteId('');
-    setReportedId((current) => current === item.id ? '' : current);
     setNotice(
       reminderCancelled
         ? 'Assignment deleted.'
@@ -686,13 +702,21 @@ export default function App() {
                 ) : null}
                 <Pressable
                   accessibilityRole="button"
-                  onPress={() => setReportedId(item.id)}
-                  style={styles.reportButton}
+                  accessibilityLabel={item.dateReported ? 'Date reported on this phone' : 'Report an incorrect date'}
+                  disabled={Boolean(thinking) || item.dateReported}
+                  onPress={() => handleReportDate(item)}
+                  style={({ pressed }) => [
+                    styles.reportButton,
+                    item.dateReported && styles.reportButtonDisabled,
+                    pressed && !item.dateReported && styles.pressedReportButton,
+                  ]}
                 >
-                  <Text style={styles.reportButtonText}>Report an incorrect date</Text>
+                  <Text style={[styles.reportButtonText, item.dateReported && styles.reportButtonTextDisabled]}>
+                    {item.dateReported ? 'Date reported on this phone' : 'Report an incorrect date'}
+                  </Text>
                 </Pressable>
-                {reportedId === item.id ? (
-                  <Text style={styles.reportedText}>Thanks. Please double-check this date with your teacher.</Text>
+                {item.dateReported ? (
+                  <Text style={styles.reportedText}>Please double-check this date with your teacher or the official school website.</Text>
                 ) : null}
               </View>
             )) : (
@@ -818,7 +842,10 @@ const styles = StyleSheet.create({
   emptyTitle: { color: '#1E2440', fontSize: 15, fontWeight: '700' },
   emptyText: { color: '#7A8295', fontSize: 13, marginTop: 5 },
   reportButton: { alignSelf: 'flex-start', borderBottomColor: '#A1A6B8', borderBottomWidth: 1, marginTop: 14, paddingBottom: 2 },
+  reportButtonDisabled: { borderBottomColor: '#C8CBD5' },
+  pressedReportButton: { opacity: 0.65 },
   reportButtonText: { color: '#737B91', fontSize: 12 },
+  reportButtonTextDisabled: { color: '#9AA1B2' },
   reportedText: { color: '#16765B', fontSize: 12, lineHeight: 18, marginTop: 8 },
   questionCard: { backgroundColor: '#1E2440', borderRadius: 22, marginTop: 18, padding: 20 },
   questionCardTitle: { color: '#FFFFFF' },
