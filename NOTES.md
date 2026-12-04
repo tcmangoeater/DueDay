@@ -28,7 +28,7 @@ The helper listens on port 3001. The AI key comes from getKey() in helper/keygen
 - MVP 3: save assignments on the phone and show them sorted by due date.
 - MVP 4: ask a question answered only from the saved assignments.
 - The AI helper sends the instructions from `BRIEF.md` with every OpenAI request and uses the `gpt-5.6-luna` model named here.
-- The app shows the date source, asks the student to confirm uncertain dates, and includes an incorrect-date report button.
+- The app shows whether each date came from the pasted assignment text or was entered by the student, asks the student to confirm uncertain dates, and includes an incorrect-date report button.
 - Saved assignments can be deleted or have their due dates changed; saved reminders are cancelled or replaced with the change.
 - `expo-notifications` local notifications work in Expo Go; remote push notifications are not part of this version.
 - MindDo supplies a temporary AI key through getKey(), which keeps it cached until expiresAt and refreshes it once if OpenAI rejects it.
@@ -50,7 +50,6 @@ The helper listens on port 3001. The AI key comes from getKey() in helper/keygen
 
 ## Maybe Later
 
-- The user can see where each date came from, like entered by you.
 - The user can report an incorrect date the AI found.
 - The user can choose general lock-screen reminders that hide assignment names.
 - The user can mark an assignment done so its reminders stop.

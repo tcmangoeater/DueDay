@@ -18,6 +18,8 @@ import { AndroidImportance, IosAuthorizationStatus } from 'expo-notifications';
 import { StatusBar } from 'expo-status-bar';
 
 const STORAGE_KEY = '@dueday/assignments-v2';
+const SOURCE_FROM_TEXT = 'from your pasted assignment text';
+const SOURCE_ENTERED_BY_USER = 'entered by you';
 // Android notification channels keep their importance after they are created.
 // Keep the version suffix so users who already created the old MIN channel get
 // a new, visible reminder channel after updating the app.
@@ -46,6 +48,14 @@ function getHelperUrl() {
 
 function sortAssignments(items) {
   return [...items].sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+}
+
+function getAssignmentSource(item) {
+  return item.source === SOURCE_ENTERED_BY_USER ? SOURCE_ENTERED_BY_USER : SOURCE_FROM_TEXT;
+}
+
+function getDraftSource(dueDate, extractedDueDate) {
+  return dueDate === extractedDueDate ? SOURCE_FROM_TEXT : SOURCE_ENTERED_BY_USER;
 }
 
 function parseDate(value) {
@@ -144,6 +154,7 @@ export default function App() {
   const [assignmentText, setAssignmentText] = useState('');
   const [parsedTitle, setParsedTitle] = useState('');
   const [parsedDueDate, setParsedDueDate] = useState('');
+  const [extractedDueDate, setExtractedDueDate] = useState('');
   const [parsedConfidence, setParsedConfidence] = useState('');
   const [assignments, setAssignments] = useState([]);
   const [question, setQuestion] = useState('');
@@ -240,6 +251,7 @@ export default function App() {
     setNotice('');
     setParsedTitle('');
     setParsedDueDate('');
+    setExtractedDueDate('');
     try {
       const result = await callHelper('/api/parse-assignment', { assignmentText: cleanText });
       if (!result.dueDate) {
@@ -248,6 +260,7 @@ export default function App() {
       }
       setParsedTitle(result.title || cleanText);
       setParsedDueDate(result.dueDate);
+      setExtractedDueDate(result.dueDate);
       setParsedConfidence(result.confidence || 'low');
       setNotice('Check the date before saving. Confirm uncertain dates with your teacher or school website.');
     } catch (error) {
@@ -279,13 +292,14 @@ export default function App() {
       id: `${Date.now()}-${Math.round(Math.random() * 100000)}`,
       title,
       dueDate,
-      source: 'from your pasted assignment text',
+      source: getDraftSource(dueDate, extractedDueDate),
       notificationId: reminder.id,
     };
     setAssignments((current) => sortAssignments([...current, nextAssignment]));
     setAssignmentText('');
     setParsedTitle('');
     setParsedDueDate('');
+    setExtractedDueDate('');
     setParsedConfidence('');
     setNotice(
       reminder.unavailable
@@ -371,7 +385,7 @@ export default function App() {
 
     setAssignments((current) => sortAssignments(current.map((assignment) => (
       assignment.id === item.id
-        ? { ...assignment, dueDate, notificationId: reminder.id }
+        ? { ...assignment, dueDate, source: SOURCE_ENTERED_BY_USER, notificationId: reminder.id }
         : assignment
     ))));
     cancelEditingDueDate();
@@ -430,6 +444,7 @@ export default function App() {
   const canFind = assignmentText.trim() && !thinking;
   const canSave = parsedTitle.trim() && parsedDueDate.trim() && !thinking;
   const canAsk = question.trim() && sortedAssignments.length > 0 && !thinking;
+  const draftSource = getDraftSource(parsedDueDate.trim(), extractedDueDate);
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -518,7 +533,7 @@ export default function App() {
                 placeholderTextColor="#9AA1B2"
               />
               <Text style={styles.sourceText}>
-                Source: from your pasted assignment text{parsedConfidence ? ` • ${parsedConfidence} confidence` : ''}.
+                Source: {draftSource}{draftSource === SOURCE_FROM_TEXT && parsedConfidence ? ` • ${parsedConfidence} confidence` : ''}.
               </Text>
               <Text style={styles.safetyText}>
                 If the date looks uncertain, check with your teacher or the official school website.
@@ -566,7 +581,7 @@ export default function App() {
                   <Text style={styles.assignmentDateText}>{formatDate(item.dueDate)}</Text>
                 </View>
                 <Text style={styles.assignmentTitle}>{item.title}</Text>
-                <Text style={styles.assignmentSource}>Source: {item.source}</Text>
+                <Text style={styles.assignmentSource}>Source: {getAssignmentSource(item)}</Text>
                 <Text style={[styles.assignmentReminder, !item.notificationId && styles.assignmentReminderMissing]}>
                   {item.notificationId ? 'General phone reminder planned' : 'No phone reminder set yet'}
                 </Text>

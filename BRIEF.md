@@ -29,7 +29,6 @@ Plan: Use general lock-screen messages such as â€œYou have schoolwork due soon.â
 4. The AI gives correct, safe answers to real questions.
 
 ## Maybe later (not yet)
-- The user can see where each date came from, like entered by you.
 - The user can report an incorrect date the AI found.
 - The user can choose general lock-screen reminders that hide assignment names.
 - The user can mark an assignment done so its reminders stop.
