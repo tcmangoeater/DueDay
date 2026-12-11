@@ -486,13 +486,6 @@ export default function App() {
             DueDay finds a clear due date, saves it on your phone, and gives you a reminder before schoolwork is due.
           </Text>
 
-          <View style={styles.differenceCard}>
-            <Text style={styles.cardEyebrow}>WHY DUEDAY?</Text>
-            <Text style={styles.cardText}>
-              It works from what you paste, even when a teacher forgets to post it in a school system.
-            </Text>
-          </View>
-
           <View style={styles.formCard}>
             <Text style={styles.sectionTitle}>1. Paste an assignment</Text>
             <Text style={styles.label}>ASSIGNMENT TEXT</Text>
@@ -782,9 +775,7 @@ const styles = StyleSheet.create({
   eyebrow: { color: '#5A52E8', fontSize: 11, fontWeight: '800', letterSpacing: 1.2, marginBottom: 10 },
   title: { color: '#1E2440', fontSize: 38, fontWeight: '800', letterSpacing: -1.4, lineHeight: 43, maxWidth: 370 },
   subtitle: { color: '#626A80', fontSize: 16, lineHeight: 24, marginTop: 14, maxWidth: 380 },
-  differenceCard: { backgroundColor: '#E9F7F1', borderColor: '#C9EBDD', borderRadius: 18, borderWidth: 1, marginTop: 24, padding: 17 },
   cardEyebrow: { color: '#16765B', fontSize: 10, fontWeight: '800', letterSpacing: 1 },
-  cardText: { color: '#205B4C', fontSize: 16, fontWeight: '700', lineHeight: 23, marginTop: 7 },
   formCard: { backgroundColor: '#FFFFFF', borderColor: '#E5E7F0', borderRadius: 22, borderWidth: 1, marginTop: 18, padding: 20, shadowColor: '#26315B', shadowOffset: { height: 8, width: 0 }, shadowOpacity: 0.07, shadowRadius: 18, elevation: 3 },
   resultCard: { backgroundColor: '#FFFFFF', borderColor: '#D6D4FF', borderRadius: 22, borderWidth: 1, marginTop: 18, padding: 20 },
   sectionTitle: { color: '#1E2440', fontSize: 19, fontWeight: '800', marginBottom: 16 },
